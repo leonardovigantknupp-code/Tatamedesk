@@ -148,25 +148,30 @@ $('#delete-student').onclick=()=>{let id=$('#student-id').value;if(!confirm('Exc
 window.payStudent=id=>{let s=students.find(x=>x.id===id);if(!s)return;$('#payment-form').reset();$('#payment-student').value=id;$('#payment-student-name').value=s.name;$('#payment-amount').value=Math.max(0,Number(s.amount)-paidFor(id,currentMonth())).toFixed(2);$('#payment-date').value=todayISO();$('#payment-dialog').showModal()};
 $('#payment-form').onsubmit=e=>{if(e.submitter?.value==='cancel')return;e.preventDefault();let date=$('#payment-date').value;payments.push({id:crypto.randomUUID(),studentId:$('#payment-student').value,amount:Number($('#payment-amount').value),date,month:date.slice(0,7),note:$('#payment-note').value.trim()});save();$('#payment-dialog').close();render();toast('Pagamento registrado')};
 window.historyStudent=id=>{let s=students.find(x=>x.id===id),h=payments.filter(p=>p.studentId===id).sort((a,b)=>b.date.localeCompare(a.date));alert('Histórico de '+s.name+'\\n'+(h.length?h.map(p=>p.date.split('-').reverse().join('/')+' — '+money(p.amount)+(p.note?' ('+p.note+')':'')+(p.status==='estornado'?' — ESTORNADO':'')).join('\\n'):'Nenhum pagamento registrado'))};
-function renderStudentReversals(scope,studentId){
+function renderStudentReversals(scope,studentId,classId=activeClassId){
  const host=$(scope==='global'?'#student-reversals':'#class-student-reversals');
  if(!host)return;
- const list=scope==='global'?payments.filter(p=>p.studentId===studentId):(classes.find(c=>c.id===activeClassId)?.payments||[]).filter(p=>p.studentId===studentId);
- const sorted=[...list].sort((a,b)=>b.date.localeCompare(a.date));
- host.innerHTML=sorted.length?sorted.map(p=>'<div class="reversal-row"><div><strong>'+money(p.amount)+'</strong><small>'+String(p.date||'').split('-').reverse().join('/')+(p.note?' • '+esc(p.note):'')+'</small></div>'+(p.status==='estornado'?'<span class="reversal-done">ESTORNADO</span>':'<button type="button" class="danger small" onclick="reverseStudentPayment(\''+scope+'\',\''+esc(p.id)+'\')">Estornar</button>')+'</div>').join(''):'<p class="hint">Nenhum pagamento registrado para este aluno.</p>';
+ const cls=scope==='class'?classes.find(c=>c.id===classId):null;
+ const list=scope==='global'?payments.filter(p=>p.studentId===studentId):(cls?.payments||[]).filter(p=>p.studentId===studentId);
+ let assignedIds=false;
+ list.forEach(p=>{if(!p.id){p.id=crypto.randomUUID();assignedIds=true}});
+ if(assignedIds)save();
+ const sorted=[...list].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ host.innerHTML=sorted.length?sorted.map(p=>'<div class="reversal-row"><div><strong>'+money(p.amount)+'</strong><small>'+String(p.date||'').split('-').reverse().join('/')+(p.note?' • '+esc(p.note):'')+'</small></div>'+(p.status==='estornado'?'<span class="reversal-done">ESTORNADO</span>':'<button type="button" class="danger small" onclick="reverseStudentPayment(\''+scope+'\',\''+esc(p.id)+'\',\''+(scope==='class'?esc(classId):'')+'\')">Estornar</button>')+'</div>').join(''):'<p class="hint">Nenhum pagamento registrado para este aluno.</p>';
 }
-window.reverseStudentPayment=(scope,paymentId)=>{
- let list=scope==='global'?payments:(classes.find(c=>c.id===activeClassId)?.payments||[]);
- let p=list.find(x=>x.id===paymentId);
+window.reverseStudentPayment=(scope,paymentId,classId)=>{
+ const cls=scope==='class'?classes.find(c=>c.id===(classId||activeClassId)):null;
+ const list=scope==='global'?payments:(cls?.payments||[]);
+ const p=list.find(x=>String(x.id)===String(paymentId));
  if(!p||p.status==='estornado')return;
- let student=scope==='global'?students.find(s=>s.id===p.studentId):classes.find(c=>c.id===activeClassId)?.students?.find(s=>s.id===p.studentId);
+ const student=scope==='global'?students.find(s=>s.id===p.studentId):cls?.students?.find(s=>s.id===p.studentId);
  if(!student)return;
  const date=String(p.date||'').split('-').reverse().join('/');
  if(!confirm('Confirmar estorno deste pagamento de '+student.name+'?\\nValor: '+money(p.amount)+'\\nData: '+date+'\\n\\nO registro será mantido no histórico, mas deixará de contar no financeiro.'))return;
  p.status='estornado';p.reversedAt=new Date().toISOString();save();
- renderStudentReversals(scope,p.studentId);
+ renderStudentReversals(scope,p.studentId,scope==='class'?cls.id:null);
  if(scope==='global')renderFinance();
- else{renderClassDetail();renderClasses();renderFinance()}
+ else{activeClassId=cls.id;renderClassDetail();renderClasses();renderFinance()}
  toast('Pagamento estornado');
 };
 $('#add-group').onclick=()=>{$('#group-form').reset();$('#group-percent').value=60;$('#group-form').dataset.edit='';$('#group-dialog').showModal()};
