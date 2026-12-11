@@ -1,5 +1,5 @@
-const CACHE='tatamedesk-v39';
-const FILES=['./','./index.html','./style.css?v=38','./app.js?v=34','./manifest.json','./icon.svg','./profile.js?v=36','./schedule.css?v=1','./schedule.js?v=1'];
+const CACHE='tatamedesk-v40';
+const FILES=['./','./index.html','./style.css?v=38','./app.js?v=35','./manifest.json','./icon.svg','./profile.js?v=36'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
