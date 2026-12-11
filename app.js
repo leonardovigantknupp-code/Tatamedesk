@@ -7,7 +7,7 @@ const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',
 const dateWeekday=d=>new Date(d+'T12:00:00').getDay();
 function eventsOnDate(date){return events.flatMap(e=>{if(e.repeat==='weekly'){if(date<e.date||!(e.weekdays||[]).includes(dateWeekday(date)))return [];return [{...e,date,completed:(e.completedDates||[]).includes(date)}]}return e.date===date?[{...e,completed:!!e.completed}]:[]})}
 const toast=m=>{let t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)};
-function switchView(v){$$('.view').forEach(x=>x.classList.add('hidden'));$('#view-'+v).classList.remove('hidden');$$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('#page-title').textContent=({today:'Hoje',calendar:'Calendário',tasks:'Tarefas',classes:'Turmas',appointments:'Agenda de aulas',finance:'Financeiro'})[v];render()}
+function switchView(v){$$('.view').forEach(x=>x.classList.add('hidden'));$('#view-'+v).classList.remove('hidden');$$('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('#page-title').textContent=({today:'Hoje',calendar:'Compromissos',tasks:'Tarefas',classes:'Turmas',appointments:'Agenda de aulas',finance:'Financeiro'})[v];render()}
 $$('.nav').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$$('[data-goto]').forEach(b=>b.onclick=()=>switchView(b.dataset.goto));
 function timeToMinutes(value){const [h,m]=String(value||'00:00').split(':').map(Number);return h*60+m}
 function minutesToTime(value){return String(Math.floor(value/60)%24).padStart(2,'0')+':'+String(value%60).padStart(2,'0')}
