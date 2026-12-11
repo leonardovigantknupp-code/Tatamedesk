@@ -1,0 +1,23 @@
+/* Agenda de aulas — módulo integrado ao Tatame Desk */
+.lesson-schedule-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.lesson-schedule{min-width:760px;display:grid;grid-template-columns:76px repeat(6,minmax(108px,1fr))}
+.lesson-schedule .schedule-head,.lesson-schedule .schedule-time{padding:12px 8px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);background:var(--panel2)}
+.lesson-schedule .schedule-time{display:flex;align-items:flex-start;justify-content:center;color:var(--gold)}
+.lesson-slot{min-height:78px;padding:5px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left;cursor:pointer;min-width:0}
+.lesson-slot:hover:not(:disabled){background:#20382e}
+.lesson-slot:disabled{cursor:not-allowed;opacity:1}
+.lesson-slot.free:after{content:'+ Agendar';display:block;text-align:center;color:var(--muted);font-size:11px;padding-top:20px}
+.lesson-slot.busy{background:#542e32;color:#ffe1e1}
+.lesson-slot.busy strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.lesson-slot.busy small{display:block;font-size:10px;margin:4px 0;color:#ffd0d0}
+.lesson-slot.busy .slot-status{font-size:9px;font-weight:800;letter-spacing:.7px}
+.lesson-slot .slot-cancel{display:block;margin-top:5px;border:1px solid #d99a9a;border-radius:6px;background:#713c40;color:white;padding:4px 6px;font-size:10px;cursor:pointer}
+.schedule-legend{display:flex;gap:18px;padding:12px 2px;color:var(--muted);font-size:12px}
+.schedule-legend span{display:flex;align-items:center;gap:6px}
+.schedule-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.schedule-free{background:var(--panel2);border:1px solid var(--line)}
+.schedule-busy{background:#a64d54}
+#lesson-dialog{width:min(460px,calc(100% - 28px))}
+#lesson-dialog label{display:block;margin:12px 0;color:var(--muted);font-size:12px;font-weight:600}
+#lesson-dialog input,#lesson-dialog select{display:block;width:100%;margin-top:6px;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
+@media(max-width:700px){.lesson-schedule{min-width:700px}.lesson-slot{min-height:74px}.lesson-schedule .schedule-head,.lesson-schedule .schedule-time{font-size:11px;padding:10px 4px}}
